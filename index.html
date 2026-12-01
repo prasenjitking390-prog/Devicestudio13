@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DANCING DEVICE ACADEMY — Studio Management Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .sidebar-link.active { background: linear-gradient(90deg, #4f46e5 0%, #6366f1 100%); color: #ffffff; box-shadow: 0 4px 12px rgba(79,70,229,0.25); }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: fixed; left: 0; top: 0; width: 100%; background: white; padding: 20px; z-index: 9999; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+<!-- OPENING AUTH GATE: SIGN IN / CREATE ACCOUNT / GOOGLE SIGN IN -->
+<div id="auth-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 p-4">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 border border-slate-200">
+    <div class="text-center mb-6">
+      <div class="w-16 h-16 bg-indigo-600 text-white rounded-2xl flex items-center justify-center text-2xl font-extrabold mx-auto shadow-lg mb-3">DD</div>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">DANCING DEVICE ACADEMY</h1>
+      <p class="text-xs font-medium text-slate-500 mt-1">Belakoba, Battala More, Jalpaiguri • Studio Management</p>
+    </div>
+
+    <!-- Continue with Google Button -->
+    <button type="button" onclick="openGoogleChooser()" class="w-full py-3 px-4 bg-white hover:bg-slate-50 text-slate-800 font-bold rounded-xl border-2 border-slate-200 shadow-sm transition flex items-center justify-center gap-3 mb-5">
+      <svg class="w-5 h-5" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+      </svg>
+      <span>Continue with Google</span>
+    </button>
+
+    <div class="relative flex py-2 items-center mb-5">
+      <div class="flex-grow border-t border-slate-200"></div>
+      <span class="flex-shrink mx-3 text-[11px] text-slate-400 uppercase font-bold tracking-wider">Or With Academy Account</span>
+      <div class="flex-grow border-t border-slate-200"></div>
+    </div>
+
+    <!-- Tabs: Sign In / Create Account -->
+    <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-5 text-xs font-bold">
+      <button type="button" id="tab-btn-signin" onclick="toggleAuthMode('signin')" class="py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition">Sign In</button>
+      <button type="button" id="tab-btn-signup" onclick="toggleAuthMode('signup')" class="py-2 rounded-lg text-slate-600 transition">Create Account</button>
+    </div>
+
+    <div id="auth-alert" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold"></div>
+
+    <!-- SIGN IN FORM -->
+    <form id="signin-form" onsubmit="handleSignIn(event)" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+        <input type="email" id="signin-email" value="admin@dancingdevice.in" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+        <input type="password" id="signin-pass" value="admin123" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+      </div>
+      <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-md transition">Sign In to Studio</button>
+      <p class="text-[11px] text-center text-slate-400">Default Admin: <strong>admin@dancingdevice.in</strong> / <strong>admin123</strong></p>
+    </form>
+
+    <!-- CREATE ACCOUNT FORM -->
+    <form id="signup-form" onsubmit="handleSignUp(event)" class="hidden space-y-3.5">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+        <input type="text" id="signup-name" placeholder="e.g. Prasenjit Barman" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+        <input type="email" id="signup-email" placeholder="name@example.com" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Create Password *</label>
+        <input type="password" id="signup-pass" placeholder="Minimum 6 characters" minlength="4" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+      </div>
+      <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-md transition">Create Account & Enter</button>
+    </form>
+  </div>
+</div>
+
+<!-- GOOGLE ACCOUNT CHOOSER MODAL -->
+<div id="google-modal" class="hidden fixed inset-0 bg-slate-900/70 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+    <div class="flex justify-between items-center mb-4">
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold text-slate-800 text-base">Sign in with Google</span>
+      </div>
+      <button type="button" onclick="closeModal('google-modal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+    </div>
+    <p class="text-xs text-slate-500 mb-4">Choose an account to continue to <strong>DANCING DEVICE ACADEMY</strong></p>
+    <div class="space-y-2.5 mb-4">
+      <button type="button" onclick="completeGoogleSignIn('Prasenjit Barman', 'prasenjit.dda@gmail.com')" class="w-full p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 flex items-center gap-3 text-left transition">
+        <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center">P</div>
+        <div>
+          <p class="text-sm font-bold text-slate-900">Prasenjit Barman</p>
+          <p class="text-xs text-slate-500">prasenjit.dda@gmail.com</p>
+        </div>
+      </button>
+      <button type="button" onclick="completeGoogleSignIn('Dancing Device Admin', 'dancingdeviceacademy@gmail.com')" class="w-full p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 flex items-center gap-3 text-left transition">
+        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center">D</div>
+        <div>
+          <p class="text-sm font-bold text-slate-900">Dancing Device Admin</p>
+          <p class="text-xs text-slate-500">dancingdeviceacademy@gmail.com</p>
+        </div>
+      </button>
+    </div>
+    <div class="border-t pt-3">
+      <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Or enter another Google Gmail:</p>
+      <div class="flex gap-2">
+        <input type="email" id="custom-google-email" placeholder="yourname@gmail.com" class="flex-1 px-3 py-2 border rounded-xl text-xs outline-none">
+        <button type="button" onclick="customGoogleLogin()" class="px-3 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP CONTAINER -->
+<div id="app-container" class="hidden min-h-screen flex flex-col lg:flex-row">
+  <!-- SIDEBAR -->
+  <aside class="w-full lg:w-68 bg-slate-900 text-slate-200 flex flex-col justify-between shrink-0">
+    <div>
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-white text-lg shrink-0">DD</div>
+        <div>
+          <h2 class="font-extrabold text-sm text-white leading-tight">DANCING DEVICE ACADEMY</h2>
+          <span class="text-[11px] text-indigo-400 font-medium">Belakoba, Jalpaiguri</span>
+        </div>
+      </div>
+
+      <!-- Logged-in User Profile Card -->
+      <div class="mx-3 mt-3 p-3 bg-slate-800/80 rounded-xl border border-slate-700/70 flex items-center gap-2.5">
+        <div id="user-avatar-badge" class="w-9 h-9 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center text-sm shrink-0">P</div>
+        <div class="overflow-hidden">
+          <p id="logged-user-name" class="text-xs font-bold text-white truncate">Prasenjit Barman</p>
+          <p id="logged-user-email" class="text-[10px] text-slate-400 truncate">admin@dancingdevice.in</p>
+        </div>
+      </div>
+
+      <nav class="p-3 space-y-1 text-sm font-medium">
+        <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="sidebar-link active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition">📊 Dashboard Overview</button>
+        <button type="button" onclick="switchTab('admissions')" id="nav-admissions" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">📝 Admissions & Students</button>
+        <button type="button" onclick="switchTab('fees')" id="nav-fees" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">💳 Fees & Receipts</button>
+        <button type="button" onclick="switchTab('attendance')" id="nav-attendance" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">✅ Daily Attendance</button>
+        <button type="button" onclick="switchTab('classes')" id="nav-classes" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">💃 Dance Styles & Batches</button>
+        <button type="button" onclick="switchTab('teachers')" id="nav-teachers" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">🎓 Teachers & Choreographers</button>
+      </nav>
+    </div>
+
+    <div class="p-4 border-t border-slate-800 space-y-2">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="exportBackup()" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-center text-emerald-400">⬇ Backup Data</button>
+        <label class="px-2.5 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-center text-sky-400 cursor-pointer">
+          ⬆ Restore
+          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+        </label>
+      </div>
+      <button type="button" onclick="logout()" class="w-full py-2 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white rounded-lg text-xs font-semibold transition">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 p-4 lg:p-8 overflow-y-auto">
+    <!-- TOP HEADER -->
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
+      <div>
+        <h1 id="page-title" class="text-2xl font-extrabold text-slate-900">Dashboard Overview</h1>
+        <p class="text-xs text-slate-500">Director: <strong class="text-slate-700">Prasenjit Barman</strong> • Admission Drive Active (Dec 2026 – Jan 2027)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="switchTab('admissions'); openAdmissionModal();" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm">+ New Admission</button>
+        <button type="button" onclick="switchTab('fees'); openFeeModal();" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm">+ Collect Fee</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Total Students</p>
+          <p id="kpi-total-students" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <span class="text-[11px] text-indigo-600 font-semibold">All Registered</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Active Students</p>
+          <p id="kpi-active-students" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+          <span class="text-[11px] text-emerald-600 font-semibold">Currently Attending</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Total Teachers</p>
+          <p id="kpi-total-teachers" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <span class="text-[11px] text-slate-500 font-semibold">Faculty Members</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">New Admissions</p>
+          <p id="kpi-new-admissions" class="text-2xl font-extrabold text-indigo-600 mt-1">0</p>
+          <span class="text-[11px] text-indigo-600 font-semibold">Current Session</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Today's Attendance</p>
+          <p id="kpi-attendance" class="text-2xl font-extrabold text-sky-600 mt-1">0%</p>
+          <span id="kpi-attendance-sub" class="text-[11px] text-slate-500 font-semibold">0 Present Today</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Monthly Fee Collection</p>
+          <p id="kpi-fee-collected" class="text-2xl font-extrabold text-emerald-600 mt-1">₹0</p>
+          <span class="text-[11px] text-emerald-600 font-semibold">Paid This Month</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Pending Fees</p>
+          <p id="kpi-pending-fees" class="text-2xl font-extrabold text-rose-600 mt-1">₹0</p>
+          <span id="kpi-pending-count" class="text-[11px] text-rose-600 font-semibold">0 Students Due</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Total Monthly Income</p>
+          <p id="kpi-monthly-income" class="text-2xl font-extrabold text-violet-600 mt-1">₹0</p>
+          <span class="text-[11px] text-violet-600 font-semibold">Admission + Monthly Fees</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-slate-800 text-sm mb-4">Monthly Revenue Overview (Jul – Dec 2026)</h3>
+          <div id="visual-bar-chart" class="h-48 flex items-end justify-around gap-3 pt-6 px-4 bg-slate-50 rounded-xl border border-slate-100"></div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+          <h3 class="font-bold text-slate-800 text-sm mb-3">Recent Studio Activities</h3>
+          <ul id="activity-feed" class="space-y-2.5 text-xs flex-1 overflow-y-auto max-h-56"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ADMISSIONS & STUDENTS -->
+    <section id="tab-admissions" class="hidden space-y-5">
+      <div class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+        <input type="text" id="student-search" onkeyup="renderStudents()" placeholder="Search student name, ID, batch, phone, or style..." class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm w-full sm:w-80 outline-none focus:ring-2 focus:ring-indigo-500">
+        <button type="button" onclick="openAdmissionModal()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl">+ New Student Admission Form</button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="p-3.5">Photo & Student Name</th>
+              <th class="p-3.5">ID & Assigned Batch</th>
+              <th class="p-3.5">Dance Styles</th>
+              <th class="p-3.5">Phone / Guardian</th>
+              <th class="p-3.5">Fee Status</th>
+              <th class="p-3.5 text-right">Edit / Form Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="students-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: FEES & RECEIPTS -->
+    <section id="tab-fees" class="hidden space-y-5">
+      <div class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+        <div>
+          <h3 class="font-bold text-slate-800">Fee Collection & Receipts</h3>
+          <p class="text-xs text-slate-500">Record monthly fees and print official academy receipts</p>
+        </div>
+        <button type="button" onclick="openFeeModal()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">+ Add Fee Payment</button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="p-3.5">Receipt No</th>
+              <th class="p-3.5">Date</th>
+              <th class="p-3.5">Student Name</th>
+              <th class="p-3.5">Month / Type</th>
+              <th class="p-3.5">Mode</th>
+              <th class="p-3.5">Amount</th>
+              <th class="p-3.5 text-right">Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="fees-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: ATTENDANCE -->
+    <section id="tab-attendance" class="hidden space-y-5">
+      <div class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+        <div class="flex items-center gap-3">
+          <label class="text-xs font-bold text-slate-700">Attendance Date:</label>
+          <input type="date" id="attendance-date" onchange="renderAttendance()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm">
+        </div>
+        <button type="button" onclick="markAllPresent()" class="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">Mark All Present</button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="p-3.5">Student</th>
+              <th class="p-3.5">Batch</th>
+              <th class="p-3.5">Dance Style</th>
+              <th class="p-3.5 text-right">Status (P / A / L)</th>
+            </tr>
+          </thead>
+          <tbody id="attendance-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: DANCE STYLES & BATCHES -->
+    <section id="tab-classes" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-slate-800">Dance Styles Offered</h3>
+          <button type="button" onclick="addDanceStyle()" class="px-3 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-lg">+ Add Style</button>
+        </div>
+        <div id="styles-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-slate-800">Active Batches & Schedules</h3>
+          <button type="button" onclick="addBatch()" class="px-3 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-lg">+ Add Batch</button>
+        </div>
+        <ul id="batches-list" class="space-y-2 text-sm"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 6: TEACHERS -->
+    <section id="tab-teachers" class="hidden space-y-5">
+      <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-slate-200">
+        <h3 class="font-bold text-slate-800">Faculty & Choreographers</h3>
+        <button type="button" onclick="addTeacher()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl">+ Add Teacher</button>
+      </div>
+      <div id="teachers-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL: NEW STUDENT ADMISSION -->
+<div id="admission-modal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-2xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-3 mb-4">
+      <h3 class="font-extrabold text-lg text-slate-900">Student Admission Registration Form</h3>
+      <button type="button" onclick="closeModal('admission-modal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+    </div>
+    <form onsubmit="saveStudent(event)" class="space-y-4 text-sm">
+      <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <img id="photo-preview" src="" class="w-20 h-20 rounded-xl object-cover border-2 border-indigo-200 bg-white">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Upload Student Photo</label>
+          <input type="file" accept="image/*" onchange="previewPhoto(event, 'photo-preview')" class="text-xs">
+          <p class="text-[11px] text-slate-400 mt-1">Shown on student list & admission receipt</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Full Name *</label>
+          <input type="text" id="st-name" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Guardian Name *</label>
+          <input type="text" id="st-guardian" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Mobile Number *</label>
+          <input type="tel" id="st-phone" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Age / Group *</label>
+          <select id="st-group" class="w-full px-3 py-2 border rounded-xl">
+            <option>Junior Batch (Kids)</option>
+            <option>Senior Batch (Teens & Adults)</option>
+            <option>3-Month Personal Training</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Assigned Batch *</label>
+          <select id="st-batch" class="w-full px-3 py-2 border rounded-xl"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Admission Fee Paid (₹) *</label>
+          <input type="number" id="st-adm-fee" value="500" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Monthly Fee Rate (₹) *</label>
+          <input type="number" id="st-monthly-fee" value="500" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Admission Date *</label>
+          <input type="date" id="st-date" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Select Dance Styles *</label>
+        <div id="st-styles-checkboxes" class="flex flex-wrap gap-3 p-3 bg-slate-50 rounded-xl border"></div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Address</label>
+        <input type="text" id="st-address" placeholder="Belakoba, Jalpaiguri" class="w-full px-3 py-2 border rounded-xl">
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('admission-modal')" class="px-4 py-2 border rounded-xl font-semibold">Cancel</button>
+        <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-xl font-bold">Register & Generate Form Receipt</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: EDIT STUDENT (NAME, ID, BATCH, PHOTO, STYLES) -->
+<div id="edit-student-modal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-2xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-3 mb-4">
+      <h3 class="font-extrabold text-lg text-slate-900">Edit Student Details, ID & Batch</h3>
+      <button type="button" onclick="closeModal('edit-student-modal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+    </div>
+    <form onsubmit="updateStudent(event)" class="space-y-4 text-sm">
+      <input type="hidden" id="edit-original-id">
+      <div class="flex items-center gap-4 bg-indigo-50/60 p-3 rounded-xl border border-indigo-100">
+        <img id="edit-photo-preview" src="" class="w-20 h-20 rounded-xl object-cover border-2 border-indigo-300 bg-white">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Change / Upload Student Photo</label>
+          <input type="file" accept="image/*" onchange="previewPhoto(event, 'edit-photo-preview')" class="text-xs">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Student Full Name *</label>
+          <input type="text" id="edit-st-name" required class="w-full px-3 py-2 border rounded-xl font-semibold">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Student ID *</label>
+          <input type="text" id="edit-st-id" required class="w-full px-3 py-2 border rounded-xl font-mono font-bold text-indigo-700">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Assigned Batch *</label>
+          <select id="edit-st-batch" class="w-full px-3 py-2 border rounded-xl"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Batch Group *</label>
+          <select id="edit-st-group" class="w-full px-3 py-2 border rounded-xl">
+            <option>Junior Batch (Kids)</option>
+            <option>Senior Batch (Teens & Adults)</option>
+            <option>3-Month Personal Training</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Guardian Name *</label>
+          <input type="text" id="edit-st-guardian" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Mobile Number *</label>
+          <input type="tel" id="edit-st-phone" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Monthly Fee Rate (₹) *</label>
+          <input type="number" id="edit-st-monthly-fee" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Address</label>
+          <input type="text" id="edit-st-address" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Dance Styles *</label>
+        <div id="edit-st-styles-checkboxes" class="flex flex-wrap gap-3 p-3 bg-slate-50 rounded-xl border"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('edit-student-modal')" class="px-4 py-2 border rounded-xl font-semibold">Cancel</button>
+        <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold">Save Updated Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: PHOTO LIGHTBOX PREVIEW -->
+<div id="photo-lightbox" class="hidden fixed inset-0 bg-slate-950/80 flex items-center justify-center p-4 z-50" onclick="closeModal('photo-lightbox')">
+  <div class="bg-white p-4 rounded-2xl max-w-sm w-full text-center shadow-2xl" onclick="event.stopPropagation()">
+    <img id="lightbox-img" src="" class="w-64 h-64 mx-auto rounded-2xl object-cover border-2 border-slate-200 mb-3">
+    <h4 id="lightbox-name" class="font-extrabold text-slate-900"></h4>
+    <p id="lightbox-sub" class="text-xs text-slate-500 mb-3"></p>
+    <button type="button" onclick="closeModal('photo-lightbox')" class="px-5 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl">Close Photo</button>
+  </div>
+</div>
+
+<!-- MODAL: FEE ADD -->
+<div id="fee-modal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-3 mb-4">
+      <h3 class="font-extrabold text-lg text-slate-900">Collect Student Fee</h3>
+      <button type="button" onclick="closeModal('fee-modal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+    </div>
+    <form onsubmit="saveFee(event)" class="space-y-4 text-sm">
+      <div>
+        <label class="block text-xs font-semibold mb-1">Select Student *</label>
+        <select id="fee-student-select" required class="w-full px-3 py-2 border rounded-xl"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Fee Month / Purpose *</label>
+          <input type="text" id="fee-month" value="December 2026" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Amount (₹) *</label>
+          <input type="number" id="fee-amount" value="500" required class="w-full px-3 py-2 border rounded-xl">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Payment Mode *</label>
+        <select id="fee-mode" class="w-full px-3 py-2 border rounded-xl">
+          <option>Cash</option>
+          <option>UPI / PhonePe / GPay</option>
+          <option>Bank Transfer</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('fee-modal')" class="px-4 py-2 border rounded-xl font-semibold">Cancel</button>
+        <button type="submit" class="px-5 py-2 bg-emerald-600 text-white rounded-xl font-bold">Save & Print Receipt</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: PRINTABLE RECEIPT VIEWER -->
+<div id="receipt-modal" class="hidden fixed inset-0 bg-slate-900/70 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl">
+    <div id="print-area" class="border-2 border-slate-800 p-6 rounded-xl"></div>
+    <div class="flex justify-end gap-3 mt-4 no-print">
+      <button type="button" onclick="closeModal('receipt-modal')" class="px-4 py-2 border rounded-xl text-sm font-semibold">Close</button>
+      <button type="button" onclick="window.print()" class="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">🖨 Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Safe Storage Wrapper (works in sandboxed iframes AND GitHub Pages)
+  const memoryStore = {};
+  const safeStorage = {
+    get(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return memoryStore[key] || null; }
+    },
+    set(key, val) {
+      memoryStore[key] = val;
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    }
+  };
+
+  function makeSvgAvatar(name, bg = '#4f46e5') {
+    const initial = (name || 'S').trim().charAt(0).toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="52" font-weight="800">${initial}</text></svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  const DEFAULT_DATA = {
+    accounts: [
+      { name: 'Prasenjit Barman', email: 'admin@dancingdevice.in', pass: 'admin123' }
+    ],
+    styles: ['Hip Hop', 'Freestyle', 'Contemporary', 'Bollywood'],
+    batches: [
+      { id: 'B1', name: 'Junior Hip Hop & Freestyle (Sat-Sun 10 AM)', timing: 'Sat & Sun • 10:00 AM' },
+      { id: 'B2', name: 'Senior Hip Hop & Groove (Sat-Sun 4 PM)', timing: 'Sat & Sun • 4:00 PM' },
+      { id: 'B3', name: '3-Month Personal Training Batch', timing: 'Tue & Thu • 5:30 PM' }
+    ],
+    teachers: [
+      { id: 'T1', name: 'Prasenjit Barman', role: 'Founder & Lead Choreographer', style: 'Hip Hop & Freestyle', phone: '8101269436' }
+    ],
+    students: [
+      { id: 'DDA-101', name: 'Aarav Roy', guardian: 'Subhash Roy', phone: '9832011223', group: 'Junior Batch (Kids)', batch: 'Junior Hip Hop & Freestyle (Sat-Sun 10 AM)', styles: ['Hip Hop', 'Freestyle'], admFee: 500, monthlyFee: 500, paidThisMonth: true, date: '2026-11-01', address: 'Belakoba, Jalpaiguri', photo: '' },
+      { id: 'DDA-102', name: 'Riya Das', guardian: 'Madan Das', phone: '9733044556', group: 'Senior Batch (Teens & Adults)', batch: 'Senior Hip Hop & Groove (Sat-Sun 4 PM)', styles: ['Contemporary', 'Bollywood'], admFee: 500, monthlyFee: 500, paidThisMonth: false, date: '2026-11-05', address: 'Battala More, Belakoba', photo: '' }
+    ],
+    fees: [
+      { receiptNo: 'REC-2026-001', date: '2026-12-01', studentId: 'DDA-101', studentName: 'Aarav Roy', month: 'December 2026', mode: 'UPI / PhonePe / GPay', amount: 500 }
+    ],
+    attendance: {},
+    activities: [
+      'New Session Admission Drive started (Dec 2026 – Jan 2027)',
+      'Aarav Roy paid ₹500 for December 2026 via UPI'
+    ]
+  };
+
+  let db = DEFAULT_DATA;
+  try {
+    const saved = safeStorage.get('dda_studio_db_v2');
+    if (saved) db = JSON.parse(saved);
+  } catch (e) {
+    db = DEFAULT_DATA;
+  }
+
+  let currentUser = null;
+  let uploadedPhotoBase64 = '';
+
+  function saveDB() {
+    safeStorage.set('dda_studio_db_v2', JSON.stringify(db));
+    refreshAll();
+  }
+
+  // AUTHENTICATION LOGIC
+  function toggleAuthMode(mode) {
+    const alertBox = document.getElementById('auth-alert');
+    alertBox.classList.add('hidden');
+    if (mode === 'signin') {
+      document.getElementById('signin-form').classList.remove('hidden');
+      document.getElementById('signup-form').classList.add('hidden');
+      document.getElementById('tab-btn-signin').className = 'py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition';
+      document.getElementById('tab-btn-signup').className = 'py-2 rounded-lg text-slate-600 transition';
+    } else {
+      document.getElementById('signin-form').classList.add('hidden');
+      document.getElementById('signup-form').classList.remove('hidden');
+      document.getElementById('tab-btn-signup').className = 'py-2 rounded-lg bg-white text-emerald-600 shadow-sm transition';
+      document.getElementById('tab-btn-signin').className = 'py-2 rounded-lg text-slate-600 transition';
+    }
+  }
+
+  function showAuthAlert(msg, isError = true) {
+    const box = document.getElementById('auth-alert');
+    box.innerText = msg;
+    box.className = `mb-4 p-3 rounded-xl text-xs font-semibold ${isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`;
+    box.classList.remove('hidden');
+  }
+
+  function handleSignIn(e) {
+    e.preventDefault();
+    const email = document.getElementById('signin-email').value.trim().toLowerCase();
+    const pass = document.getElementById('signin-pass').value;
+    const acc = db.accounts.find(a => a.email.toLowerCase() === email && a.pass === pass);
+    if (!acc) {
+      showAuthAlert('Invalid email or password. Please check or create a new account.');
+      return;
+    }
+    enterStudio(acc.name, acc.email);
+  }
+
+  function handleSignUp(e) {
+    e.preventDefault();
+    const name = document.getElementById('signup-name').value.trim();
+    const email = document.getElementById('signup-email').value.trim().toLowerCase();
+    const pass = document.getElementById('signup-pass').value;
+    if (db.accounts.some(a => a.email.toLowerCase() === email)) {
+      showAuthAlert('An account with this email already exists. Please Sign In.');
+      return;
+    }
+    db.accounts.push({ name, email, pass });
+    db.activities.unshift(`New Admin Account created for ${name} (${email})`);
+    saveDB();
+    enterStudio(name, email);
+  }
+
+  function openGoogleChooser() {
+    document.getElementById('google-modal').classList.remove('hidden');
+  }
+
+  function completeGoogleSignIn(name, email) {
+    closeModal('google-modal');
+    if (!db.accounts.some(a => a.email.toLowerCase() === email.toLowerCase())) {
+      db.accounts.push({ name, email, pass: 'google-oauth' });
+    }
+    db.activities.unshift(`Signed in via Google: ${name} (${email})`);
+    saveDB();
+    enterStudio(name, email);
+  }
+
+  function customGoogleLogin() {
+    const email = document.getElementById('custom-google-email').value.trim();
+    if (!email || !email.includes('@')) return;
+    const name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\w/g, c => c.toUpperCase());
+    completeGoogleSignIn(name, email);
+  }
+
+  function enterStudio(name, email) {
+    currentUser = { name, email };
+    document.getElementById('logged-user-name').innerText = name;
+    document.getElementById('logged-user-email').innerText = email;
+    document.getElementById('user-avatar-badge').innerText = name.charAt(0).toUpperCase();
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('app-container').classList.remove('hidden');
+    document.getElementById('attendance-date').value = new Date().toISOString().split('T')[0];
+    refreshAll();
+  }
+
+  function logout() {
+    currentUser = null;
+    document.getElementById('app-container').classList.add('hidden');
+    document.getElementById('auth-screen').classList.remove('hidden');
+  }
+
+  function switchTab(tabName) {
+    ['dashboard', 'admissions', 'fees', 'attendance', 'classes', 'teachers'].forEach(t => {
+      document.getElementById('tab-' + t).classList.add('hidden');
+      document.getElementById('nav-' + t).classList.remove('active');
+    });
+    document.getElementById('tab-' + tabName).classList.remove('hidden');
+    document.getElementById('nav-' + tabName).classList.add('active');
+    const titles = {
+      dashboard: 'Dashboard Overview',
+      admissions: 'Admissions & Student Directory',
+      fees: 'Fees Management & Receipts',
+      attendance: 'Daily Attendance Tracker',
+      classes: 'Dance Styles & Batches',
+      teachers: 'Teachers & Choreographers'
+    };
+    document.getElementById('page-title').innerText = titles[tabName];
+  }
+
+  function refreshAll() {
+    updateKPIs();
+    renderStudents();
+    renderFees();
+    renderAttendance();
+    renderClasses();
+    renderTeachers();
+    renderActivities();
+    renderVisualChart();
+  }
+
+  function updateKPIs() {
+    const total = db.students.length;
+    const active = db.students.length;
+    const teachers = db.teachers.length;
+    const today = document.getElementById('attendance-date').value || new Date().toISOString().split('T')[0];
+    const todayRec = db.attendance[today] || {};
+    const presentCount = Object.values(todayRec).filter(v => v === 'P').length;
+    const attPct = total ? Math.round((presentCount / total) * 100) : 0;
+
+    const feeCollected = db.fees.reduce((sum, f) => sum + Number(f.amount), 0);
+    const pendingStudents = db.students.filter(s => !s.paidThisMonth);
+    const pendingTotal = pendingStudents.reduce((sum, s) => sum + Number(s.monthlyFee), 0);
+    const admTotal = db.students.reduce((sum, s) => sum + Number(s.admFee || 0), 0);
+
+    document.getElementById('kpi-total-students').innerText = total;
+    document.getElementById('kpi-active-students').innerText = active;
+    document.getElementById('kpi-total-teachers').innerText = teachers;
+    document.getElementById('kpi-new-admissions').innerText = total;
+    document.getElementById('kpi-attendance').innerText = attPct + '%';
+    document.getElementById('kpi-attendance-sub').innerText = `${presentCount} of ${total} Present`;
+    document.getElementById('kpi-fee-collected').innerText = '₹' + feeCollected.toLocaleString();
+    document.getElementById('kpi-pending-fees').innerText = '₹' + pendingTotal.toLocaleString();
+    document.getElementById('kpi-pending-count').innerText = `${pendingStudents.length} Students Due`;
+    document.getElementById('kpi-monthly-income').innerText = '₹' + (feeCollected + admTotal).toLocaleString();
+  }
+
+  function renderStudents() {
+    const q = (document.getElementById('student-search').value || '').toLowerCase();
+    const tbody = document.getElementById('students-table-body');
+    tbody.innerHTML = '';
+    db.students.filter(s =>
+      s.name.toLowerCase().includes(q) ||
+      s.id.toLowerCase().includes(q) ||
+      s.batch.toLowerCase().includes(q) ||
+      s.phone.includes(q) ||
+      s.styles.join(' ').toLowerCase().includes(q)
+    ).forEach(s => {
+      const avatar = s.photo || makeSvgAvatar(s.name, '#4f46e5');
+      tbody.innerHTML += `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3.5 flex items-center gap-3">
+            <img src="${avatar}" onclick="viewStudentPhoto('${s.id}')" title="Click to view full photo" class="w-12 h-12 rounded-xl object-cover border-2 border-indigo-100 cursor-pointer hover:scale-105 transition shrink-0">
+            <div>
+              <p class="font-bold text-slate-900">${s.name}</p>
+              <p class="text-xs text-slate-500">${s.group}</p>
+            </div>
+          </td>
+          <td class="p-3.5">
+            <span class="px-2 py-0.5 bg-slate-100 font-mono text-xs font-bold text-indigo-700 rounded">${s.id}</span>
+            <p class="text-xs text-slate-700 font-medium mt-1">${s.batch}</p>
+          </td>
+          <td class="p-3.5">
+            <div class="flex flex-wrap gap-1">${s.styles.map(st => `<span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-xs font-semibold">${st}</span>`).join('')}</div>
+          </td>
+          <td class="p-3.5 text-xs">
+            <p class="font-semibold">${s.phone}</p>
+            <p class="text-slate-500">G: ${s.guardian}</p>
+          </td>
+          <td class="p-3.5">
+            ${s.paidThisMonth
+              ? '<span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold">Paid</span>'
+              : '<span class="px-2.5 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold">Pending</span>'}
+          </td>
+          <td class="p-3.5 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="openEditStudentModal('${s.id}')" class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold">✎ Edit</button>
+            <button type="button" onclick="printAdmissionReceipt('${s.id}')" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold">Form Receipt</button>
+            <button type="button" onclick="deleteStudent('${s.id}')" class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-bold">✕</button>
+          </td>
+        </tr>`;
+    });
+  }
+
+  function viewStudentPhoto(studentId) {
+    const s = db.students.find(st => st.id === studentId);
+    if (!s) return;
+    document.getElementById('lightbox-img').src = s.photo || makeSvgAvatar(s.name, '#4f46e5');
+    document.getElementById('lightbox-name').innerText = `${s.name} (${s.id})`;
+    document.getElementById('lightbox-sub').innerText = `${s.batch} • ${s.styles.join(', ')}`;
+    document.getElementById('photo-lightbox').classList.remove('hidden');
+  }
+
+  function openAdmissionModal() {
+    uploadedPhotoBase64 = '';
+    document.getElementById('photo-preview').src = makeSvgAvatar('New', '#6366f1');
+    document.getElementById('st-date').value = new Date().toISOString().split('T')[0];
+    const batchSel = document.getElementById('st-batch');
+    batchSel.innerHTML = db.batches.map(b => `<option>${b.name}</option>`).join('');
+    const stylesBox = document.getElementById('st-styles-checkboxes');
+    stylesBox.innerHTML = db.styles.map(st => `
+      <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+        <input type="checkbox" name="st-style" value="${st}" class="rounded text-indigo-600"> ${st}
+      </label>`).join('');
+    document.getElementById('admission-modal').classList.remove('hidden');
+  }
+
+  function previewPhoto(e, imgElementId) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      uploadedPhotoBase64 = evt.target.result;
+      document.getElementById(imgElementId).src = uploadedPhotoBase64;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveStudent(e) {
+    e.preventDefault();
+    const selectedStyles = Array.from(document.querySelectorAll('input[name="st-style"]:checked')).map(cb => cb.value);
+    if (selectedStyles.length === 0) selectedStyles.push('Hip Hop');
+
+    const newId = 'DDA-' + (101 + db.students.length);
+    const student = {
+      id: newId,
+      name: document.getElementById('st-name').value.trim(),
+      guardian: document.getElementById('st-guardian').value.trim(),
+      phone: document.getElementById('st-phone').value.trim(),
+      group: document.getElementById('st-group').value,
+      batch: document.getElementById('st-batch').value,
+      styles: selectedStyles,
+      admFee: Number(document.getElementById('st-adm-fee').value),
+      monthlyFee: Number(document.getElementById('st-monthly-fee').value),
+      paidThisMonth: false,
+      date: document.getElementById('st-date').value,
+      address: document.getElementById('st-address').value.trim() || 'Belakoba, Jalpaiguri',
+      photo: uploadedPhotoBase64
+    };
+    db.students.unshift(student);
+    db.activities.unshift(`New Admission: ${student.name} (${student.id}) joined ${student.styles.join(', ')}`);
+    closeModal('admission-modal');
+    saveDB();
+    printAdmissionReceipt(student.id);
+  }
+
+  // EDIT STUDENT MODAL HANDLERS
+  function openEditStudentModal(studentId) {
+    const s = db.students.find(st => st.id === studentId);
+    if (!s) return;
+    uploadedPhotoBase64 = s.photo || '';
+    document.getElementById('edit-original-id').value = s.id;
+    document.getElementById('edit-photo-preview').src = s.photo || makeSvgAvatar(s.name, '#4f46e5');
+    document.getElementById('edit-st-name').value = s.name;
+    document.getElementById('edit-st-id').value = s.id;
+    document.getElementById('edit-st-group').value = s.group;
+    document.getElementById('edit-st-guardian').value = s.guardian;
+    document.getElementById('edit-st-phone').value = s.phone;
+    document.getElementById('edit-st-monthly-fee').value = s.monthlyFee;
+    document.getElementById('edit-st-address').value = s.address;
+
+    const batchSel = document.getElementById('edit-st-batch');
+    batchSel.innerHTML = db.batches.map(b => `<option ${b.name === s.batch ? 'selected' : ''}>${b.name}</option>`).join('');
+
+    const stylesBox = document.getElementById('edit-st-styles-checkboxes');
+    stylesBox.innerHTML = db.styles.map(st => `
+      <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+        <input type="checkbox" name="edit-st-style" value="${st}" ${s.styles.includes(st) ? 'checked' : ''} class="rounded text-indigo-600"> ${st}
+      </label>`).join('');
+
+    document.getElementById('edit-student-modal').classList.remove('hidden');
+  }
+
+  function updateStudent(e) {
+    e.preventDefault();
+    const origId = document.getElementById('edit-original-id').value;
+    const idx = db.students.findIndex(st => st.id === origId);
+    if (idx === -1) return;
+
+    const selectedStyles = Array.from(document.querySelectorAll('input[name="edit-st-style"]:checked')).map(cb => cb.value);
+    if (selectedStyles.length === 0) selectedStyles.push('Hip Hop');
+
+    const updatedId = document.getElementById('edit-st-id').value.trim();
+    const updatedName = document.getElementById('edit-st-name').value.trim();
+
+    db.students[idx] = {
+      ...db.students[idx],
+      id: updatedId,
+      name: updatedName,
+      batch: document.getElementById('edit-st-batch').value,
+      group: document.getElementById('edit-st-group').value,
+      guardian: document.getElementById('edit-st-guardian').value.trim(),
+      phone: document.getElementById('edit-st-phone').value.trim(),
+      monthlyFee: Number(document.getElementById('edit-st-monthly-fee').value),
+      address: document.getElementById('edit-st-address').value.trim(),
+      styles: selectedStyles,
+      photo: uploadedPhotoBase64
+    };
+
+    // Sync updated name & ID in fee receipts and attendance
+    db.fees.forEach(f => {
+      if (f.studentId === origId) {
+        f.studentId = updatedId;
+        f.studentName = updatedName;
+      }
+    });
+    Object.keys(db.attendance).forEach(dateKey => {
+      if (origId !== updatedId && db.attendance[dateKey][origId]) {
+        db.attendance[dateKey][updatedId] = db.attendance[dateKey][origId];
+        delete db.attendance[dateKey][origId];
+      }
+    });
+
+    db.activities.unshift(`Updated Student Record: ${updatedName} (${updatedId}) — Batch: ${db.students[idx].batch}`);
+    closeModal('edit-student-modal');
+    saveDB();
+  }
+
+  function deleteStudent(id) {
+    db.students = db.students.filter(s => s.id !== id);
+    db.activities.unshift(`Removed student record (${id})`);
+    saveDB();
+  }
+
+  function printAdmissionReceipt(studentId) {
+    const s = db.students.find(st => st.id === studentId);
+    if (!s) return;
+    const avatar = s.photo || makeSvgAvatar(s.name, '#4f46e5');
+    document.getElementById('print-area').innerHTML = `
+      <div class="flex justify-between items-start border-b-2 border-slate-800 pb-4 mb-4">
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight text-slate-900">DANCING DEVICE ACADEMY</h2>
+          <p class="text-xs text-slate-600">Belakoba, Battala More, Jalpaiguri, West Bengal</p>
+          <p class="text-xs text-slate-600">Contact: +91 8101269436 • Reg. Dance Studio</p>
+          <span class="inline-block mt-2 px-3 py-0.5 bg-slate-900 text-white text-xs font-bold uppercase tracking-wider">Admission Registration Receipt</span>
+        </div>
+        <img src="${avatar}" class="w-24 h-24 rounded-xl object-cover border-2 border-slate-800">
+      </div>
+      <div class="grid grid-cols-2 gap-y-2 text-xs mb-5">
+        <p><strong>Registration ID:</strong> ${s.id}</p>
+        <p><strong>Admission Date:</strong> ${s.date}</p>
+        <p><strong>Student Name:</strong> ${s.name}</p>
+        <p><strong>Guardian Name:</strong> ${s.guardian}</p>
+        <p><strong>Phone Number:</strong> ${s.phone}</p>
+        <p><strong>Batch Group:</strong> ${s.group}</p>
+        <p class="col-span-2"><strong>Assigned Batch:</strong> ${s.batch}</p>
+        <p class="col-span-2"><strong>Dance Styles:</strong> ${s.styles.join(', ')}</p>
+        <p class="col-span-2"><strong>Address:</strong> ${s.address}</p>
+      </div>
+      <div class="bg-slate-100 p-3 rounded-lg flex justify-between items-center text-xs font-bold mb-8">
+        <span>Admission Registration Fee Paid: ₹${s.admFee}</span>
+        <span>Monthly Tuition Fee: ₹${s.monthlyFee}/month</span>
+      </div>
+      <div class="flex justify-between items-end pt-6 text-xs">
+        <div class="text-center">
+          <div class="w-36 border-t border-slate-600 pt-1">Guardian / Student Signature</div>
+        </div>
+        <div class="text-center">
+          <p class="font-bold text-slate-900">Prasenjit Barman</p>
+          <div class="w-40 border-t border-slate-600 pt-1">Director & Choreographer</div>
+        </div>
+      </div>`;
+    document.getElementById('receipt-modal').classList.remove('hidden');
+  }
+
+  function openFeeModal() {
+    const sel = document.getElementById('fee-student-select');
+    sel.innerHTML = db.students.map(s => `<option value="${s.id}">${s.name} (${s.id}) — ₹${s.monthlyFee}</option>`).join('');
+    document.getElementById('fee-modal').classList.remove('hidden');
+  }
+
+  function saveFee(e) {
+    e.preventDefault();
+    const stId = document.getElementById('fee-student-select').value;
+    const student = db.students.find(s => s.id === stId);
+    if (!student) return;
+    const amount = Number(document.getElementById('fee-amount').value);
+    const month = document.getElementById('fee-month').value;
+    const mode = document.getElementById('fee-mode').value;
+    const receiptNo = 'REC-2026-' + String(db.fees.length + 1).padStart(3, '0');
+    const feeObj = {
+      receiptNo,
+      date: new Date().toISOString().split('T')[0],
+      studentId: student.id,
+      studentName: student.name,
+      month,
+      mode,
+      amount
+    };
+    db.fees.unshift(feeObj);
+    student.paidThisMonth = true;
+    db.activities.unshift(`Fee Collected: ₹${amount} from ${student.name} (${month})`);
+    closeModal('fee-modal');
+    saveDB();
+    printFeeReceipt(receiptNo);
+  }
+
+  function renderFees() {
+    const tbody = document.getElementById('fees-table-body');
+    tbody.innerHTML = db.fees.map(f => `
+      <tr class="hover:bg-slate-50">
+        <td class="p-3.5 font-mono text-xs font-bold text-indigo-600">${f.receiptNo}</td>
+        <td class="p-3.5 text-xs">${f.date}</td>
+        <td class="p-3.5 font-bold">${f.studentName}</td>
+        <td class="p-3.5 text-xs">${f.month}</td>
+        <td class="p-3.5 text-xs">${f.mode}</td>
+        <td class="p-3.5 font-extrabold text-emerald-600">₹${f.amount}</td>
+        <td class="p-3.5 text-right">
+          <button type="button" onclick="printFeeReceipt('${f.receiptNo}')" class="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold">Print Receipt</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function printFeeReceipt(receiptNo) {
+    const f = db.fees.find(item => item.receiptNo === receiptNo);
+    if (!f) return;
+    document.getElementById('print-area').innerHTML = `
+      <div class="text-center border-b-2 border-slate-800 pb-4 mb-4">
+        <h2 class="text-xl font-extrabold text-slate-900">DANCING DEVICE ACADEMY</h2>
+        <p class="text-xs text-slate-600">Belakoba, Battala More, Jalpaiguri • Phone: 8101269436</p>
+        <span class="inline-block mt-2 px-3 py-0.5 bg-emerald-700 text-white text-xs font-bold uppercase">Official Monthly Fee Receipt</span>
+      </div>
+      <div class="flex justify-between text-xs mb-4">
+        <p><strong>Receipt No:</strong> ${f.receiptNo}</p>
+        <p><strong>Date:</strong> ${f.date}</p>
+      </div>
+      <div class="space-y-2 text-sm border-y border-slate-300 py-4 mb-4">
+        <p><strong>Received With Thanks From:</strong> ${f.studentName} (${f.studentId})</p>
+        <p><strong>Fee Period / Description:</strong> ${f.month} Monthly Dance Tuition</p>
+        <p><strong>Payment Mode:</strong> ${f.mode}</p>
+        <p class="text-lg font-extrabold text-emerald-700 pt-2">Total Paid Amount: ₹${f.amount}/-</p>
+      </div>
+      <div class="flex justify-between items-end pt-6 text-xs">
+        <p class="text-slate-500">Thank you for dancing with us!</p>
+        <div class="text-center">
+          <p class="font-bold text-slate-900">Prasenjit Barman</p>
+          <div class="w-40 border-t border-slate-600 pt-1">Authorized Signatory</div>
+        </div>
+      </div>`;
+    document.getElementById('receipt-modal').classList.remove('hidden');
+  }
+
+  function renderAttendance() {
+    const date = document.getElementById('attendance-date').value || new Date().toISOString().split('T')[0];
+    const dayRec = db.attendance[date] || {};
+    const tbody = document.getElementById('attendance-table-body');
+    tbody.innerHTML = db.students.map(s => {
+      const status = dayRec[s.id] || '';
+      const avatar = s.photo || makeSvgAvatar(s.name, '#4f46e5');
+      return `
+        <tr>
+          <td class="p-3.5 flex items-center gap-2.5 font-bold">
+            <img src="${avatar}" class="w-8 h-8 rounded-full object-cover border">
+            <span>${s.name} <span class="text-xs text-slate-400">(${s.id})</span></span>
+          </td>
+          <td class="p-3.5 text-xs">${s.batch}</td>
+          <td class="p-3.5 text-xs">${s.styles.join(', ')}</td>
+          <td class="p-3.5 text-right space-x-1">
+            <button type="button" onclick="setAtt('${s.id}','P')" class="px-3 py-1 rounded-lg text-xs font-bold ${status==='P'?'bg-emerald-600 text-white':'bg-slate-100'}">P</button>
+            <button type="button" onclick="setAtt('${s.id}','A')" class="px-3 py-1 rounded-lg text-xs font-bold ${status==='A'?'bg-rose-600 text-white':'bg-slate-100'}">A</button>
+            <button type="button" onclick="setAtt('${s.id}','L')" class="px-3 py-1 rounded-lg text-xs font-bold ${status==='L'?'bg-amber-500 text-white':'bg-slate-100'}">L</button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function setAtt(stId, val) {
+    const date = document.getElementById('attendance-date').value;
+    if (!db.attendance[date]) db.attendance[date] = {};
+    db.attendance[date][stId] = val;
+    saveDB();
+  }
+
+  function markAllPresent() {
+    const date = document.getElementById('attendance-date').value;
+    if (!db.attendance[date]) db.attendance[date] = {};
+    db.students.forEach(s => db.attendance[date][s.id] = 'P');
+    db.activities.unshift(`Marked all students Present for ${date}`);
+    saveDB();
+  }
+
+  function renderClasses() {
+    document.getElementById('styles-list').innerHTML = db.styles.map(st => `
+      <span class="px-3.5 py-2 bg-indigo-50 text-indigo-700 font-bold text-xs rounded-xl border border-indigo-200">${st}</span>`).join('');
+    document.getElementById('batches-list').innerHTML = db.batches.map(b => `
+      <li class="p-3 bg-slate-50 rounded-xl border flex justify-between items-center">
+        <span class="font-bold text-slate-800">${b.name}</span>
+        <span class="text-xs text-indigo-600 font-semibold">${b.timing}</span>
+      </li>`).join('');
+  }
+
+  function addDanceStyle() {
+    const name = prompt('Enter New Dance Style Name (e.g., Locking, Popping, Salsa):');
+    if (name && name.trim()) {
+      db.styles.push(name.trim());
+      db.activities.unshift(`Added Dance Style: ${name.trim()}`);
+      saveDB();
+    }
+  }
+
+  function addBatch() {
+    const name = prompt('Enter New Batch Name:');
+    if (!name) return;
+    const timing = prompt('Enter Batch Timing (e.g., Mon & Wed • 5:00 PM):') || 'Flexible Timing';
+    db.batches.push({ id: 'B' + (db.batches.length + 1), name: name.trim(), timing: timing.trim() });
+    db.activities.unshift(`Created Batch: ${name.trim()}`);
+    saveDB();
+  }
+
+  function renderTeachers() {
+    document.getElementById('teachers-grid').innerHTML = db.teachers.map(t => `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-lg mb-3">${t.name[0]}</div>
+        <h4 class="font-extrabold text-slate-900">${t.name}</h4>
+        <p class="text-xs text-indigo-600 font-semibold">${t.role}</p>
+        <p class="text-xs text-slate-500 mt-2">Specialization: ${t.style}</p>
+        <p class="text-xs text-slate-500">Phone: ${t.phone}</p>
+      </div>`).join('');
+  }
+
+  function addTeacher() {
+    const name = prompt('Enter Teacher Full Name:');
+    if (!name) return;
+    const style = prompt('Dance Style Specialization:') || 'Freestyle & Hip Hop';
+    const phone = prompt('Phone Number:') || 'N/A';
+    db.teachers.push({ id: 'T' + (db.teachers.length + 1), name, role: 'Dance Instructor', style, phone });
+    db.activities.unshift(`Added Teacher: ${name}`);
+    saveDB();
+  }
+
+  function renderActivities() {
+    document.getElementById('activity-feed').innerHTML = db.activities.slice(0, 10).map(a => `
+      <li class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 text-slate-700">• ${a}</li>`).join('');
+  }
+
+  function renderVisualChart() {
+    const decTotal = db.fees.reduce((s, f) => s + Number(f.amount), 0) + 15000;
+    const data = [
+      { month: 'Jul', val: 12500 },
+      { month: 'Aug', val: 14000 },
+      { month: 'Sep', val: 16500 },
+      { month: 'Oct', val: 18000 },
+      { month: 'Nov', val: 21000 },
+      { month: 'Dec', val: decTotal }
+    ];
+    const maxVal = Math.max(...data.map(d => d.val), 25000);
+    document.getElementById('visual-bar-chart').innerHTML = data.map(d => {
+      const h = Math.max(15, Math.round((d.val / maxVal) * 120));
+      return `
+        <div class="flex flex-col items-center flex-1">
+          <span class="text-[10px] font-bold text-slate-600 mb-1">₹${(d.val/1000).toFixed(1)}k</span>
+          <div style="height:${h}px" class="w-full max-w-[38px] bg-indigo-600 rounded-t-lg transition-all"></div>
+          <span class="text-xs font-bold text-slate-700 mt-1.5">${d.month}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'DANCING_DEVICE_ACADEMY_Backup.json';
+    a.click();
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        db = JSON.parse(evt.target.result);
+        saveDB();
+      } catch (err) {}
+    };
+    reader.readAsText(file);
+  }
+</script>
+</body>
+</html>
